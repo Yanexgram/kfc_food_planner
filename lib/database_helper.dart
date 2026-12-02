@@ -13,8 +13,13 @@ class DatabaseHelper {
 
     _database = await openDatabase(
       join(await getDatabasesPath(), 'kfc_planner.db'),
-      version: 1,
-      onCreate: _createDatabase,
+     version: 2,
+onCreate: _createDatabase,
+onUpgrade: (db, oldVersion, newVersion) async {
+  if (oldVersion < 2) {
+    await _createOrderTable(db);
+  }
+},
     );
 
     return _database!;
@@ -63,6 +68,7 @@ class DatabaseHelper {
     }
 
     await batch.commit(noResult: true);
+    await _createOrderTable(db);
   }
 
   // Retrieve all food items from the database.
@@ -70,4 +76,38 @@ class DatabaseHelper {
     final db = await database;
     return db.query('food_items', orderBy: 'id ASC');
   }
+
+  // Create the table for saved order plans.
+  static Future<void> _createOrderTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS order_plans (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        order_date TEXT NOT NULL,
+        budget_cents INTEGER NOT NULL,
+        total_cents INTEGER NOT NULL,
+        items TEXT NOT NULL,
+        CHECK(budget_cents > 0),
+        CHECK(total_cents >= 0),
+        CHECK(total_cents <= budget_cents)
+      )
+    ''');
+  }
+
+  // Save an order plan to the database.
+  static Future<int> saveOrderPlan({
+    required String date,
+    required int budgetCents,
+    required int totalCents,
+    required String items,
+  }) async {
+    final db = await database;
+
+    return db.insert('order_plans', {
+      'order_date': date,
+      'budget_cents': budgetCents,
+      'total_cents': totalCents,
+      'items': items,
+    });
+  }
+
 }

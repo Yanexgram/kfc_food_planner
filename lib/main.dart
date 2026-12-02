@@ -1,4 +1,4 @@
-
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'database_helper.dart';
 
@@ -80,6 +80,46 @@ class _HomePageState extends State<HomePage> {
       SnackBar(content: Text(message)),
     );
   }
+
+
+  // Validate and save the current order plan.
+  Future<void> _saveOrder() async {
+    if (_budgetCents <= 0) {
+      _showMessage('Please set a daily budget.');
+      return;
+    }
+
+    if (_selectedFoods.isEmpty) {
+      _showMessage('Please select at least one food item.');
+      return;
+    }
+
+    if (_totalCents > _budgetCents) {
+      _showMessage('Order exceeds the budget.');
+      return;
+    }
+
+    try {
+      await DatabaseHelper.saveOrderPlan(
+        date: _selectedDate.toIso8601String().split('T')[0],
+        budgetCents: _budgetCents,
+        totalCents: _totalCents,
+        items: jsonEncode(_selectedFoods.values.toList()),
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _selectedFoods.clear();
+      });
+
+      _showMessage('Order plan saved successfully!');
+    } catch (e) {
+      if (!mounted) return;
+      _showMessage('Unable to save order: $e');
+    }
+  }
+
 
   // Validate and apply the user's daily budget.
   void _setBudget() {
@@ -245,6 +285,20 @@ class _HomePageState extends State<HomePage> {
                 Text(
                   'Remaining: ${_money(_budgetCents - _totalCents)}',
                 ),
+                const SizedBox(height: 8),
+
+SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: _saveOrder,
+    icon: const Icon(Icons.save),
+    label: const Text('Save Order Plan'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFFE4002B),
+      foregroundColor: Colors.white,
+    ),
+  ),
+),
               ],
             ),
           ),
