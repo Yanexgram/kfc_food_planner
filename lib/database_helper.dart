@@ -110,4 +110,18 @@ onUpgrade: (db, oldVersion, newVersion) async {
     });
   }
 
+  // Retrieve saved orders, optionally filtered by date.
+  static Future<List<Map<String, dynamic>>> getOrderPlans({
+    String? date,
+  }) async {
+    final db = await database;
+
+    return db.query(
+      'order_plans',
+      where: date == null ? null : 'order_date = ?',
+      whereArgs: date == null ? null : [date],
+      orderBy: 'order_date DESC, id DESC',
+    );
+  }
+
 }

@@ -1,3 +1,4 @@
+import 'order_history.dart';
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'database_helper.dart';
@@ -197,9 +198,24 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('KFC Food Planner'),
-      ),
+    appBar: AppBar(
+  title: const Text('KFC Food Planner'),
+  actions: [
+    IconButton(
+      icon: const Icon(Icons.history),
+      tooltip: 'Order History',
+      onPressed: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                const OrderHistoryPage(),
+          ),
+        );
+      },
+    ),
+  ],
+),
       body: Column(
         children: [
           Container(
