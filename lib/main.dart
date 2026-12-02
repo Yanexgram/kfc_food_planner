@@ -1,3 +1,4 @@
+import 'food_management.dart';
 import 'order_history.dart';
 import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
@@ -198,24 +199,46 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-    appBar: AppBar(
-  title: const Text('KFC Food Planner'),
-  actions: [
-    IconButton(
-      icon: const Icon(Icons.history),
-      tooltip: 'Order History',
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>
-                const OrderHistoryPage(),
+   
+      appBar: AppBar(
+        title: const Text('KFC Food Planner'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Order History',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const OrderHistoryPage(),
+                ),
+              );
+            },
           ),
-        );
-      },
-    ),
-  ],
-),
+          IconButton(
+            icon: const Icon(Icons.settings),
+            tooltip: 'Manage Food Items',
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      const FoodManagementPage(),
+                ),
+              );
+
+              if (!mounted) return;
+
+              setState(() {
+                _selectedFoods.clear();
+                _foods = DatabaseHelper.getFoodItems();
+              });
+            },
+          ),
+        ],
+      ),
+
       body: Column(
         children: [
           Container(

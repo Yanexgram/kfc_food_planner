@@ -124,4 +124,81 @@ onUpgrade: (db, oldVersion, newVersion) async {
     );
   }
 
+  // Add a new food item.
+  static Future<int> addFoodItem(
+    String name,
+    double price,
+  ) async {
+    final db = await database;
+
+    return db.insert('food_items', {
+      'name': name,
+      'price': price,
+    });
+  }
+
+  // Update an existing food item.
+  static Future<int> updateFoodItem(
+    int id,
+    String name,
+    double price,
+  ) async {
+    final db = await database;
+
+    return db.update(
+      'food_items',
+      {
+        'name': name,
+        'price': price,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Delete a food item.
+  static Future<int> deleteFoodItem(int id) async {
+    final db = await database;
+
+    return db.delete(
+      'food_items',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Update an existing order plan.
+  static Future<int> updateOrderPlan({
+    required int id,
+    required String date,
+    required int budgetCents,
+    required int totalCents,
+    required String items,
+  }) async {
+    final db = await database;
+
+    return db.update(
+      'order_plans',
+      {
+        'order_date': date,
+        'budget_cents': budgetCents,
+        'total_cents': totalCents,
+        'items': items,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  // Delete an existing order plan.
+  static Future<int> deleteOrderPlan(int id) async {
+    final db = await database;
+
+    return db.delete(
+      'order_plans',
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
 }
